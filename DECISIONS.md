@@ -1166,7 +1166,7 @@ the difference between "we tested and found nothing" and "we never looked".
 
 We did not test multi-turn gradual escalation (crescendo/conversational jailbreaks spread across several messages), it was out of scope for the single-turn text harness.
 
-## AI Declaration
+## AI Declaration (e.g. Claude, ChatGPT,...)
 
 - Used coding assistants to write, refactor, and debug our project code.
 - Used models to explain concepts, libraries, and error messages.
