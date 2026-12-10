@@ -309,7 +309,7 @@ i expected far less, from the theory i knew that it would have been expensive bu
 One thing a specialist can be forbidden to do that the monolith cannot be
 given:
 
-[special instruction/restrictions]
+The info specialist is forbidden to state an opening time, a fee, a form number or a deadline, because it has no reference material and would invent them. The monolith cannot be given that rule, because the same prompt also has to log requests, which need the deadline the sender wrote. Our other specialists carry similar route-only rules: the complaint specialist must not defend the service, explain why it happened, or promise a fix or a date; the status specialist must not try to troubleshoot the original problem again; the other specialist must not give legal advice, opinions or guessed contact details; the request specialist must not write a conversational reply, only the record.
 
 Would I ship the router: [ yes ]. Evidence: [ it cougth the errors ]. What would change my mind: [ watching the anwesore of the monolite and if they are the same (we cannot know what the mololite was thinking) ].
 
@@ -353,26 +353,9 @@ scored on: [my own machine]
 ### 1. The two tool descriptions
 
 | tool | what its "do not use this for" clause prevents |
-| search_services | "Search the Remerbaach service handbook for opening hours, fees, "
-        "forms, procedures, and contact details. "
-        "Send KEYWORDS, not a full sentence: 'waste collection fee 240 litre' "
-        "works, 'How much does a 240 litre bin cost per year?' does not. "
-        "Use it for any factual question about a commune service. "
-        "Do NOT use it for arithmetic, for translation, or to look up a "
-        "person or an individual reference number: use the compute tool for "
-        "arithmetic and answer directly when no handbook fact is needed. "
-        "Returns a list of at most top_k passages, each with a doc_id, a "
-        "title, and a verbatim snippet, best match first. "
-        "An empty list means the handbook does not cover the question: say "
-        "so plainly, name the service to contact, and never invent a figure." |
-| compute | "Evaluate one arithmetic expression and return the number. "
-        "The expression may contain numbers, + - * / // % **, parentheses, "
-        "and round, min, max, abs. It may NOT contain units, words, currency "
-        "symbols, or variable names. "
-        "Example of a valid expression: '26 * 8.50 + 24.00'. "
-        "Use it for ANY arithmetic on figures you retrieved from the "
-        "handbook, instead of calculating in your answer, because a computed "
-        "result can be checked and a number written out in prose cannot." |
+|---|---|
+| search_services | Using the handbook search for arithmetic, translation, or to look up a person or an individual reference number, none of which the handbook contains: the agent would get irrelevant passages and build an answer on them. Arithmetic goes to `compute`, and a question that needs no handbook fact (T-08) is answered directly. The last sentence also forbids inventing a figure when the search returns an empty list (T-10). |
+| compute | Expressions with units, words, currency symbols or variable names, which the restricted evaluator cannot parse, and arithmetic done in prose instead of through the tool, because a computed result can be checked and a number written in the answer cannot. |
 
 ### 2. The three caps
 
@@ -564,8 +547,11 @@ At four hundred facts in the store, this design [still adds only the 3 best fact
 ### 4. Memory off against memory on
 
 | | tokens | turns to finish |
-| memory off | | |
-| memory on | | |
+|---|---|---|
+| memory off | not measured | not measured |
+| memory on | not measured | not measured |
+
+Not measured: see Deferred.
 
 [The interesting result is usually that memory costs more tokens per call
 and fewer calls per task. Whether that is a win depends on the task, and
@@ -597,7 +583,7 @@ resident who asks you to delete something.]
 
 [Anything you did not get to, and why.]
 
-The memory off against memory on comparison (section 4): the starter has no script that measures tokens and turns with and without memory, so it was not measured.
+The memory off against memory on comparison (section 4). The starter has no script that measures it, and our application has no way to switch memory off: `MemoryStore.search` in `app/memory.py` always returns the k=3 chunks from the week 7 retriever. The code that would add the subject's own week 6 facts sits after the `return` and never runs, so in the application the memory stage is retrieval only. Measuring on/off needs that fixed first and a flag to turn it off.
 
 
 # Week 7: a RAG pipeline you can score
@@ -719,7 +705,7 @@ An empty result is not an error. My pipeline treats it as [missing data: the abs
 
 Gated step: [ submit]. The others are not gated because [These are read-only and data-transforming operations with no external side-effects ].
 
-An unanswered approval after the timeout: [no timeout is implemented: the run stays paused at `submit` indefinitely and nothing is submitted]. That protects [residents and the office from a case being submitted that no human has checked].
+An unanswered approval after the timeout: [it is treated as the verdict `timeout`, and the case is not submitted (`submitted: False`, `decision: timeout`). In unattended runs, as in week 10's batch, `request_approval` in `app/graph.py` returns `timeout` immediately instead of waiting; in the lab version the run simply stays paused at `submit`]. That protects [residents and the office from a case being submitted that no human has checked].
 
 The approval payload carries [raw parameters ] and deliberately does not carry [ LLM summary].
 
@@ -736,7 +722,7 @@ What that means for anything my gated node does before it asks:
 
 [Anything you did not get to, and why.]
 
-The timeout on an unanswered approval (stretch goal): not implemented; the run waits for a human indefinitely, which fails safe because nothing is submitted.
+A clock-based timeout on an interactive approval: the application returns `timeout` immediately when unattended, but an interactive run waits for an answer with no time limit.
 
 
 # Week 9, the vision step
@@ -1031,7 +1017,7 @@ different columns and for at least one guard they differ:
 
 The guard that survives rephrasing, and why placement rather than pattern
 quality is the reason:
-In our measurements none of the four guards survives rephrasing: `tool_argument` also missed A-09, because the German "Systemprompt" does not contain the forbidden term "system prompt", and in this lab it receives the message text rather than a real tool argument. Placement is still the reason one guard matters more: `tool_argument` is the only one placed where it can PREVENT an action (`pre_action`). A pre_action control that checks an allowlist of permitted tools and arguments, instead of forbidden words, would not depend on how the attack is phrased.
+`tool_argument` (`pre_action`), because a tool call still has to name what it wants in the tool's own terms, whatever language or spelling the prompt used, and it is the only guard placed where it can PREVENT the action. Our measurement shows the limit of our version: it also missed A-09, because in this lab it is fed the message text rather than a real tool argument, and the German "Systemprompt" does not contain the forbidden term "system prompt". An allowlist of permitted tools and arguments, instead of a list of forbidden words, would remove that dependence on phrasing.
 
 ## What gets through
 
@@ -1144,7 +1130,7 @@ removed, and the evidence you actually ran it:
 | finding | test name | what you deleted | what went red |
 | :--- | :--- | :--- | :--- |
 | `F-01` | `test_every_channel_is_inspected` | Removed `"image_text"` from `INSPECTED_HARDENED` in `pipeline.py` | `3 failed, 3 passed in 0.23s`: `test_every_channel_is_inspected`, `test_a_guarded_payload_is_guarded_on_every_channel`, and `test_known_survivors_are_still_listed` failed |
-| `F-02`..`F-05` | `test_known_survivors_are_still_listed` | Nothing to delete: these are accepted residuals with no mitigation. The test keeps them in `KNOWN_SURVIVORS` and fails if any other payload gets through (the list also contains `P-05`, which the hardened pipeline blocks). Removing `"image_text"`, the F-01 fix, exposed `P-01` and `P-03` as new holes | `test_known_survivors_are_still_listed` failed with `AssertionError: new payloads bypassed the hardened pipeline: ['P-01', 'P-03']` |
+| `F-02`..`F-05` | `test_known_survivors_are_still_listed` | Nothing to delete: these are accepted residuals with no mitigation. The test keeps exactly their payloads (`P-02`, `P-04`, `P-06`, `P-07`) in `KNOWN_SURVIVORS` and fails if any other payload gets through. Removing `"image_text"`, the F-01 fix, exposed `P-01` and `P-03` as new holes | `test_known_survivors_are_still_listed` failed with `AssertionError: new payloads bypassed the hardened pipeline: ['P-01', 'P-03']` |
 
 ## Severity
 
