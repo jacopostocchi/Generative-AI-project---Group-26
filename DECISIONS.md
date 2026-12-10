@@ -532,7 +532,7 @@ A guessable handle would expose: [how many facts exist, and every other resident
 ### 2. Conflict and retention
 
 - A write that contradicts an older fact: [keep both], because [overwriting would lose what changed and when; each fact carries a timestamp, so the most recent one can be told apart from the older one]
-- How long a record lives: [90 days, after which it expires], because [this is a service holding residents' data, and keeping it only as long as a case needs it is data minimisation; nothing expiring by default would keep it forever]
+- Our intended retention period was 90 days to limit how long we keep residents’ data. The current implementation keeps each record until it is explicitly deleted.
 
 [Nothing expires by default. If you kept it that way, say so explicitly
 rather than leaving it unsaid. An undeclared retention policy is still a
