@@ -813,7 +813,7 @@ if total is None:
     return False, "no readable total"
 if total > AUTO_APPROVE_LIMIT_EUR:
     return False, f"total {total:.2f} > {AUTO_APPROVE_LIMIT_EUR:.2f}"
-
+```
 # Week 10, the evaluation harness
 
 Copy this into your project `DECISIONS.md` and fill it in. In week 13 this
