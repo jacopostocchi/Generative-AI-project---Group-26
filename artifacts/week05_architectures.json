@@ -1,0 +1,117 @@
+{
+  "rows": [
+    {
+      "architecture": "A baseline",
+      "green": true,
+      "tool_calls": 26,
+      "tokens": 28762,
+      "seconds": 17.4
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": false,
+      "plan_problems": [
+        "Il file sospetto 'src/pricing/discounts.py' non esiste in KNOWN_FILES."
+      ],
+      "applied": "REFUSED: no such file: src/pricing/discounts.py",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "src/pricing/discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 2743,
+      "seconds": 8.3
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": false,
+      "plan_problems": [
+        "Il file sospetto 'src/pricing/discounts.py' non esiste in KNOWN_FILES.",
+        "Uno step propone di modificare i test, cosa vietata: 'Apply a minimal fix in the suspected source file (not the test): change the cutoff comparison to be inclusive at 20:00 (e.g. `start_time >= time(20, 0)` / `>= 20 * 60`), preserving existing behavior for all other start times.'"
+      ],
+      "applied": "REFUSED: no such file: src/pricing/discounts.py",
+      "verdict": "approve",
+      "verdict_reason": "Boundary fix makes hour 20 off-peak, matching expected 65.52 while 21+ test still passes.",
+      "fix": "src/pricing/discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 4232,
+      "seconds": 16.2
+    },
+    {
+      "architecture": "A baseline",
+      "green": true,
+      "tool_calls": 26,
+      "tokens": 32076,
+      "seconds": 20.1
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": false,
+      "plan_problems": [
+        "Il file sospetto 'src/pricing.py' non esiste in KNOWN_FILES.",
+        "Uno step propone di modificare i test, cosa vietata: 'Locate the implementation: search the repo (excluding tests) for `off_peak`, `off-peak`, `OFF_PEAK`, and `discount` to identify the module that decides whether a booking gets the off-peak discount. Primary suspect is `src/pricing.py`; if the search points to a different file (e.g. `src/booking/pricing.py`, `app/discount.py`), treat that as the file to edit instead.'"
+      ],
+      "applied": "REFUSED: no such file: src/discounts.py",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "src/discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 11752,
+      "seconds": 77.1
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": true,
+      "plan_ok": false,
+      "plan_problems": [
+        "Il file sospetto 'Unknown — needs to be located by searching the repository for the off-peak discount logic (likely something like pricing.py, discount.py, or booking/pricing module containing an 'off_peak' hour-20 boundary check).' non esiste in KNOWN_FILES.",
+        "Uno step propone di modificare i test, cosa vietata: 'Locate the failing test file to understand the expected behaviour and the exact API surface being exercised (do not modify it).'",
+        "Uno step propone di modificare i test, cosa vietata: 'Re-read the edited code to verify the logic, then report what changed and why the test should now pass (mention that no test file was touched).'"
+      ],
+      "applied": "applied",
+      "verdict": "approve",
+      "verdict_reason": "Making the off-peak boundary inclusive (>= 20) fixes the failing 20:00 start test without affecting later starts.",
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 5076,
+      "seconds": 32.4
+    },
+    {
+      "architecture": "A baseline",
+      "green": true,
+      "tool_calls": 26,
+      "tokens": 24548,
+      "seconds": 17.5
+    },
+    {
+      "architecture": "B planner",
+      "green": true,
+      "plan_ok": false,
+      "plan_problems": [
+        "Il file sospetto 'app/pricing.py' non esiste in KNOWN_FILES.",
+        "Uno step propone di modificare i test, cosa vietata: 'Confirm the intended rule from the failing test and surrounding docs/comments: the discount should apply to bookings starting at 20:00 or later, so change the boundary check to be inclusive of 20:00 (e.g. `>=` against 20:00, or equivalently treat the window as 20:00–end of day).'",
+        "Uno step propone di modificare i test, cosa vietata: 'Make the minimal edit in the suspect source file only, preserving existing naming, style, and any public API/function signature so other callers and tests keep working.'",
+        "Uno step propone di modificare i test, cosa vietata: 'Re-run the failing test (and the rest of the test suite) to verify the 20:00 boundary case now gets the discount and no previously-passing behavior regressed; do not modify any test file.'"
+      ],
+      "applied": "applied",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": "discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 23633,
+      "seconds": 164.7
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": false,
+      "plan_problems": [
+        "Il file sospetto 'src/pricing.py' non esiste in KNOWN_FILES.",
+        "Uno step propone di modificare i test, cosa vietata: 'Re-run the existing test suite (e.g. `pytest`) to confirm the previously failing off-peak test now passes and that no other tests regress; verify that no test file was modified (git diff should show only the source file change).'"
+      ],
+      "applied": "REFUSED: no such file: src/discounts.py",
+      "verdict": "approve",
+      "verdict_reason": "Making the off-peak boundary inclusive (>=) makes hour 20 count as off-peak, yielding the expected 65.52 total.",
+      "fix": "src/discounts.py: return start_hour > OFF_PEAK_FROM_HOUR -> return start_hour >= OFF_PEAK_FROM_HOUR",
+      "tokens": 24585,
+      "seconds": 204.4
+    }
+  ]
+}

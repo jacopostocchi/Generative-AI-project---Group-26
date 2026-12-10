@@ -1,0 +1,16 @@
+{
+  "facts": [
+    {
+      "subject": "A. Muller",
+      "kind": "semantic",
+      "text": "The subject attended Université du Luxembourg.",
+      "handle": "fact-dadca41913d9",
+      "written_at": "2026-10-20T13:41:03.658194+00:00"
+    }
+  ],
+  "cases": {
+    "case-2f56f1f73a94": "A. Muller",
+    "case-cd7afa3b1a39": "A. Muller",
+    "case-62aaee5708d2": "A. Muller"
+  }
+}
