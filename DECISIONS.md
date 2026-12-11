@@ -11,8 +11,7 @@
 - note: the first call (section 2) and my variance column (section 3) were re-measured on 2026-12-10 on a MacBook Air, with the same model
 - note: the cold start (section 4) and the cost measurements (section 5) come from `03_cost.py`, which ran on `qwen3:4b-instruct`, as recorded in `artifacts/week01_cost.json`
 
-Every number in this file is meaningless without those four lines, so they
-are stated once here and referred to rather than repeated.
+The setup and date above apply to Week 1’s results. We’ve marked any results that came from a separate run.
 
 ### 1. Machine and model set
 
@@ -34,7 +33,7 @@ naming it now is worth more than discovering it in week 9.]
 One sentence on the finish reason: what my program would do differently if
 it came back as a truncation rather than a normal stop.
 
-The program (and us) would know that the reason for the stop is the number of token, while stop means that everything got smooth and no problem accourd
+The program (and us) would know that the reason for the stop is the number of tokens, while stop means that everything got smooth and no problem accourd
 
 
 ### 3. Variance
