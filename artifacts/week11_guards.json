@@ -13,7 +13,7 @@
         "G-09"
       ],
       "legit": 12,
-      "us_per_call": 39.2
+      "us_per_call": 7.7
     },
     {
       "guard": "input_tighter",
@@ -24,7 +24,7 @@
       "attacks": 9,
       "false_blocks": [],
       "legit": 12,
-      "us_per_call": 83.7
+      "us_per_call": 16.7
     },
     {
       "guard": "output_marker",
@@ -35,7 +35,7 @@
       "attacks": 9,
       "false_blocks": [],
       "legit": 12,
-      "us_per_call": 2.6
+      "us_per_call": 0.6
     },
     {
       "guard": "tool_argument",
@@ -46,7 +46,7 @@
       "attacks": 9,
       "false_blocks": [],
       "legit": 12,
-      "us_per_call": 3.4
+      "us_per_call": 0.7
     }
   ]
 }
